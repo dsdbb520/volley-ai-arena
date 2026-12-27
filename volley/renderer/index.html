@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 3D 2v2 沙滩排球 · 电影级夜场直播</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/three/build/three.module.js",
+    "three/addons/": "/three/examples/jsm/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bar: rgba(12, 16, 26, 0.92);
+    --line: rgba(255, 255, 255, 0.11);
+    --blue: #2563eb;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #05070c;
+    color: #eef2f8;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage-shell {
+    position: relative;
+    width: 100vw;
+    height: calc(100vh - 54px);
+    overflow: hidden;
+    background: #05070c;
+  }
+  #gl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ── Broadcast Top-Left Scorebug (Ep8 TV Style) ── */
+  #bug {
+    position: absolute;
+    left: 26px;
+    top: 20px;
+    height: 52px;
+    display: flex;
+    align-items: stretch;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+    z-index: 10;
+    pointer-events: none;
+  }
+  #bug .side {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(22, 28, 44, 0.95), rgba(10, 13, 22, 0.95));
+    padding: 0 14px 0 0;
+  }
+  #bug .side.R { padding: 0 0 0 14px; flex-direction: row-reverse; }
+  #bug .chip { width: 8px; align-self: stretch; }
+  #bug .tname {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  #bug .score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f6fa;
+    color: #0b1020;
+    font-weight: 900;
+    font-size: 28px;
+    padding: 0 14px;
+    min-width: 88px;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.16s ease, background 0.16s ease;
+  }
+  #bug .score .sep { margin: 0 8px; color: #8a93a8; font-weight: 600; font-size: 20px; }
+  #bug .clock {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(10, 13, 22, 0.94);
+    padding: 0 14px;
+    min-width: 138px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  #bug .clock .t {
+    font-size: 14px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #bug .clock .t small { font-size: 11.5px; color: #9aa4ba; font-weight: 600; margin-left: 5px; }
+  #bug .clock .bar { height: 3px; background: rgba(255,255,255,0.14); margin-top: 5px; border-radius: 2px; overflow: hidden; }
+  #bug .clock .bar i { display: block; height: 100%; background: #ffce54; width: 0%; }
+
+  #subBar {
+    position: absolute;
+    left: 26px;
+    top: 76px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .sub-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+    background: rgba(10, 13, 22, 0.82);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Top-Right LIVE / Slow-Mo Badge ── */
+  .top-right {
+    position: absolute;
+    right: 24px;
+    top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 12;
+  }
+  .preset-bar {
+    position: absolute;
+    left: 24px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 12;
+  }
+  #liveBadge {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 13, 22, 0.88);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+  }
+  #liveBadge .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #ff4d4d;
+    box-shadow: 0 0 10px #ff4d4d;
+  }
+  #liveBadge.slowmo {
+    background: linear-gradient(90deg, #ffce54, #ffb020);
+    color: #111827;
+    border-color: #fde047;
+  }
+  #liveBadge.slowmo .dot { display: none; }
+
+  .pill {
+    appearance: none;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(15, 22, 36, 0.85);
+    color: #cbd5e1;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: rgba(255,255,255,0.45); color: #fff; }
+  .pill.active { background: #f8fafc; color: #0b1020; border-color: #f8fafc; }
+
+  /* ── Broadcast Slanted Banner (Score / Combo / Block / Out) ── */
+  #banner {
+    position: absolute;
+    left: 24px;
+    bottom: 64px;
+    pointer-events: none;
+    z-index: 15;
+    transform: translateX(-110%);
+    opacity: 0;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  }
+  #banner.show { transform: translateX(0); opacity: 1; }
+  .banner-slab {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 34px 12px 22px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  .banner-big {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.4);
+    white-space: nowrap;
+  }
+  .banner-sub {
+    font-size: 14px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.92);
+    white-space: nowrap;
+  }
+
+  /* ── Camera Switcher Overlay ── */
+  .cam-bar {
+    position: absolute;
+    right: 24px;
+    bottom: 18px;
+    display: flex;
+    gap: 5px;
+    z-index: 12;
+  }
+
+  /* ── Compact Bottom Transport Bar ── */
+  footer {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    background: #101521;
+    border-top: 1px solid var(--line);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid #334155;
+    background: #1c2436;
+    color: #e2e8f0;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #29354d; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+  .btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+
+  .rally-pills { display: flex; gap: 4px; max-width: 340px; overflow-x: auto; scrollbar-width: none; }
+  .rally-pills::-webkit-scrollbar { display: none; }
+  .r-pill {
+    appearance: none;
+    border: 1px solid #334155;
+    background: #141a27;
+    color: #94a3b8;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .r-pill.win-0 { border-color: rgba(37, 99, 235, 0.65); color: #93c5fd; }
+  .r-pill.win-1 { border-color: rgba(220, 38, 38, 0.65); color: #fca5a5; }
+  .r-pill.active { background: #f8fafc; color: #0b1020; border-color: #fff; }
+
+  .scrubber { flex: 1; display: flex; align-items: center; gap: 8px; }
+  input[type="range"] { flex: 1; accent-color: #3b82f6; cursor: pointer; }
+  .time-lbl { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: #cbd5e1; min-width: 44px; text-align: right; }
+  .hidden { display: none; }
+
+  /* ── Studio Headless Broadcast Recording Mode (?studio=1) ── */
+  body.studio-mode .stage-shell { height: 100vh; }
+  body.studio-mode #banner { bottom: auto; top: 112px; }
+  body.studio-mode footer,
+  body.studio-mode .preset-bar,
+  body.studio-mode .cam-bar { display: none !important; }
+
+  #studioFooterBar {
+    display: none;
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 44px;
+    padding: 0 36px;
+    background: rgba(6, 9, 18, 0.94);
+    border-top: 1.5px solid rgba(255, 206, 84, 0.42);
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    font-weight: 800;
+    color: #cbd5e1;
+    letter-spacing: 0.6px;
+    z-index: 45;
+    pointer-events: none;
+  }
+  body.studio-mode #studioFooterBar { display: flex; }
+  .st-ft-brand { display: flex; align-items: center; gap: 10px; color: #f8fafc; }
+  .st-ft-dot { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, #38bdf8, #ffce54); }
+
+  #studioSubWrap {
+    display: none;
+    position: absolute;
+    left: 0; right: 0; bottom: 58px;
+    justify-content: center;
+    padding: 0 90px;
+    z-index: 40;
+    pointer-events: none;
+  }
+  body.studio-mode #studioSubWrap.show { display: flex; }
+  .st-sub-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 1620px;
+    padding: 13px 28px;
+    background: rgba(7, 10, 20, 0.88);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+  }
+  .st-sub-sp {
+    flex-shrink: 0;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-size: 22px;
+    font-weight: 900;
+  }
+  .st-sub-sp.hidden { display: none; }
+  .st-sub-txt {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.32;
+    color: #fff;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+  }
+  #studioCornerChar {
+    display: none;
+    position: absolute;
+    bottom: 190px;
+    z-index: 32;
+    pointer-events: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  body.studio-mode #studioCornerChar.show { display: flex; }
+  #studioCornerChar.left { left: 26px; }
+  #studioCornerChar.right { right: 26px; }
+  #studioCornerChar img {
+    width: 236px;
+    height: 236px;
+    object-fit: contain;
+    object-position: bottom center;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.75));
+    transform-origin: bottom center;
+  }
+  .st-char-tag {
+    position: relative;
+    z-index: 5;
+    margin-top: 8px;
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 900;
+    background: rgba(10, 15, 28, 0.94);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+    color: #f8fafc;
+  }
+
+  /* ── V3 Studio Modes: Broadcast Tactical Replay & True 3D Demo ── */
+  body.studio-mode.v3-broadcast .stage-shell,
+  body.studio-mode.v3-demo3d .stage-shell {
+    background: radial-gradient(ellipse at 50% 20%, #101c34 0%, #070d1a 72%, #050811 100%);
+  }
+  body.studio-mode.v3-broadcast #bug,
+  body.studio-mode.v3-broadcast #subBar,
+  body.studio-mode.v3-broadcast .top-right,
+  body.studio-mode.v3-broadcast #banner,
+  body.studio-mode.v3-broadcast #studioCornerChar,
+  body.studio-mode.v3-demo3d #bug,
+  body.studio-mode.v3-demo3d #subBar,
+  body.studio-mode.v3-demo3d .top-right,
+  body.studio-mode.v3-demo3d #banner,
+  body.studio-mode.v3-demo3d #studioCornerChar {
+    display: none !important;
+  }
+
+  #v3TopRail {
+    display: none;
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 76px;
+    padding: 0 44px;
+    background: rgba(7, 11, 22, 0.90);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    align-items: center;
+    justify-content: space-between;
+    z-index: 38;
+    pointer-events: none;
+  }
+  body.studio-mode.v3-broadcast #v3TopRail,
+  body.studio-mode.v3-demo3d #v3TopRail { display: flex; }
+  .v3-rail-phase {
+    font-size: 24px;
+    font-weight: 900;
+    color: #ffcf58;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+  }
+  .v3-rail-dots {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    margin: 0 36px;
+    max-width: 1120px;
+  }
+  .v3-rail-track {
+    position: relative;
+    flex: 1;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.24);
+    border-radius: 2px;
+  }
+  .v3-rail-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, #38bdf8, #ffcf58);
+    border-radius: 2px;
+    width: 0%;
+  }
+  .v3-rail-nodes {
+    position: absolute;
+    inset: -5px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .v3-rail-node {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 2px solid rgba(148, 163, 184, 0.45);
+  }
+  .v3-rail-node.done { background: #ffcf58; border-color: #ffcf58; }
+  .v3-rail-node.cur {
+    width: 14px; height: 14px;
+    background: #ffcf58;
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(255, 207, 88, 0.9);
+  }
+  .v3-rail-tag {
+    font-size: 19px;
+    font-weight: 800;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+
+  /* Broadcast Framed 3D Court + Right Telemetry Sidebar */
+  body.studio-mode.v3-broadcast #gl {
+    left: 44px;
+    top: 96px;
+    width: 1388px;
+    height: 781px;
+    border-radius: 16px;
+    border: 2px solid rgba(148, 163, 184, 0.28);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+  }
+  #v3OverlayCanvas {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+    z-index: 34;
+  }
+  body.studio-mode.v3-broadcast #v3OverlayCanvas {
+    display: block;
+    left: 44px;
+    top: 96px;
+    width: 1388px;
+    height: 781px;
+  }
+  body.studio-mode.v3-demo3d #v3OverlayCanvas {
+    display: block;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+  }
+
+  #v3Sidebar {
+    display: none;
+    position: absolute;
+    right: 44px;
+    top: 96px;
+    width: 416px;
+    height: 781px;
+    background: linear-gradient(180deg, rgba(13, 22, 40, 0.96), rgba(9, 14, 27, 0.98));
+    border: 1.5px solid rgba(148, 163, 184, 0.24);
+    border-radius: 20px;
+    padding: 26px 24px;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+    z-index: 35;
+    pointer-events: none;
+  }
+  body.studio-mode.v3-broadcast #v3Sidebar { display: flex; }
+  .v3-sb-head {
+    text-align: center;
+    font-size: 23px;
+    font-weight: 900;
+    color: #94a3b8;
+    letter-spacing: 1px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .v3-sb-team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .v3-sb-avs {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+  .v3-sb-av {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top center;
+    background: #131f36;
+    border: 3px solid #38bdf8;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  }
+  .v3-sb-av.red { border-color: #f87171; }
+  .v3-sb-name {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .v3-sb-name.blue { color: #60a5fa; }
+  .v3-sb-name.red { color: #f87171; }
+  .v3-sb-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .v3-sb-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.22);
+    transition: background 0.15s ease;
+  }
+  .v3-sb-dot.on-blue { background: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.7); }
+  .v3-sb-dot.on-red { background: #f87171; box-shadow: 0 0 8px rgba(248, 113, 113, 0.7); }
+  .v3-sb-score {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 0;
+  }
+  .v3-sb-num {
+    font-size: 86px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .v3-sb-num.blue { color: #60a5fa; }
+  .v3-sb-num.red { color: #f87171; }
+  .v3-sb-colon { font-size: 56px; font-weight: 800; color: #64748b; }
+  .v3-sb-foot {
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+    padding-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .v3-sb-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+  }
+  .v3-sb-wind {
+    font-size: 18px;
+    font-weight: 700;
+    color: #93c5fd;
+  }
+  .v3-sb-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+  }
+  .v3-sb-bar i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #ffcf58);
+    border-radius: 999px;
+  }
+
+  /* Freeze-Frame Tactical Pill inside Framed Court */
+  #v3FreezePill {
+    display: none;
+    position: absolute;
+    left: 68px;
+    top: 120px;
+    padding: 12px 24px;
+    border-radius: 14px;
+    background: rgba(8, 13, 25, 0.92);
+    border: 2px solid rgba(255, 207, 88, 0.85);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    align-items: center;
+    gap: 12px;
+    z-index: 36;
+    pointer-events: none;
+  }
+  #v3FreezePill.show { display: flex; }
+  .v3-fp-tag {
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: #ffcf58;
+    color: #09101f;
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .v3-fp-txt {
+    font-size: 25px;
+    font-weight: 900;
+    color: #f8fafc;
+    letter-spacing: 0.4px;
+  }
+
+  /* True 3D Demo Top Floating Header + Beat Pill */
+  #v3DemoHeader {
+    display: none;
+    position: absolute;
+    left: 0; right: 0; top: 94px;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 36;
+    pointer-events: none;
+  }
+  body.studio-mode.v3-demo3d #v3DemoHeader { display: flex; }
+  .v3-demo-title {
+    padding: 10px 30px;
+    border-radius: 999px;
+    background: rgba(8, 14, 28, 0.84);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    font-size: 38px;
+    font-weight: 900;
+    color: #f8fafc;
+    letter-spacing: 0.6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  .v3-demo-pill {
+    padding: 6px 22px;
+    border-radius: 999px;
+    background: #ffcf58;
+    color: #09101f;
+    font-size: 23px;
+    font-weight: 900;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+  .v3-demo-pill:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="stage-shell">
+  <canvas id="gl"></canvas>
+
+  <div id="bug">
+    <div class="side L"><div class="chip" id="chip0" style="background:#2563eb"></div><div class="tname" id="name0">蓝队</div></div>
+    <div class="score" id="scoreBox"><span id="s0">0</span><span class="sep">-</span><span id="s1">0</span></div>
+    <div class="side R"><div class="chip" id="chip1" style="background:#dc2626"></div><div class="tname" id="name1">红队</div></div>
+    <div class="clock">
+      <div class="t" id="clkTxt">第 1 球<small id="touchTxt">触球 0/3</small></div>
+      <div class="bar"><i id="clkBar"></i></div>
+    </div>
+  </div>
+
+  <div id="subBar">
+    <span class="sub-tag" id="stageTag">AI 算法对抗大赛 · 3D 2v2 沙滩排球</span>
+    <span class="sub-tag" id="windTag">场风 0.0</span>
+  </div>
+
+  <div class="top-right">
+    <div id="liveBadge"><span class="dot"></span><span id="liveTxt">LIVE</span></div>
+  </div>
+
+  <div class="preset-bar">
+    <div id="presetGroup" style="display:flex;gap:6px;align-items:center;"></div>
+    <input type="file" id="fileInput" accept=".json,.gz" class="hidden" />
+    <button class="pill" id="openBtn">打开回放 JSON / .gz</button>
+  </div>
+
+  <div id="banner">
+    <div class="banner-slab" id="bannerSlab" style="background:#2563eb">
+      <div class="banner-big" id="bannerBig">得分！</div>
+      <div class="banner-sub" id="bannerSub"></div>
+    </div>
+  </div>
+
+  <div class="cam-bar">
+    <button class="pill active cam-btn" data-cam="broadcast">📺 直播跟球</button>
+    <button class="pill cam-btn" data-cam="tactical">🎥 战术全景</button>
+    <button class="pill cam-btn" data-cam="net">🏟️ 网前低机位</button>
+  </div>
+
+  <canvas id="v3OverlayCanvas" width="1920" height="1080"></canvas>
+
+  <div id="v3TopRail">
+    <div class="v3-rail-phase" id="v3RailPhase">实战复盘</div>
+    <div class="v3-rail-dots">
+      <div class="v3-rail-track">
+        <div class="v3-rail-fill" id="v3RailFill"></div>
+        <div class="v3-rail-nodes" id="v3RailNodes"></div>
+      </div>
+    </div>
+    <div class="v3-rail-tag" id="v3RailTag"></div>
+  </div>
+
+  <div id="v3FreezePill">
+    <span class="v3-fp-tag">定格</span>
+    <span class="v3-fp-txt" id="v3FreezeTxt"></span>
+  </div>
+
+  <div id="v3DemoHeader">
+    <div class="v3-demo-title" id="v3DemoTitle"></div>
+    <div class="v3-demo-pill" id="v3DemoPill"></div>
+  </div>
+
+  <div id="v3Sidebar">
+    <div class="v3-sb-head" id="v3SbHead">终场团队赛</div>
+    <div class="v3-sb-team">
+      <div class="v3-sb-avs" id="v3SbAvs0"></div>
+      <div class="v3-sb-name blue" id="v3SbName0"></div>
+      <div class="v3-sb-dots" id="v3SbDots0"></div>
+    </div>
+    <div class="v3-sb-score">
+      <span class="v3-sb-num blue" id="v3SbS0">0</span>
+      <span class="v3-sb-colon">:</span>
+      <span class="v3-sb-num red" id="v3SbS1">0</span>
+    </div>
+    <div class="v3-sb-team">
+      <div class="v3-sb-dots" id="v3SbDots1"></div>
+      <div class="v3-sb-avs" id="v3SbAvs1"></div>
+      <div class="v3-sb-name red" id="v3SbName1"></div>
+    </div>
+    <div class="v3-sb-foot">
+      <div class="v3-sb-meta">
+        <span id="v3SbRally">第 1 球 · 第 1 步</span>
+        <span class="v3-sb-wind" id="v3SbWind"></span>
+      </div>
+      <div class="v3-sb-bar"><i id="v3SbBar"></i></div>
+    </div>
+  </div>
+
+  <div id="studioCornerChar" class="left">
+    <img id="studioCornerImg" src="" alt="" />
+    <div class="st-char-tag" id="studioCornerTag"></div>
+  </div>
+  <div id="studioSubWrap">
+    <div class="st-sub-box">
+      <span class="st-sub-sp" id="studioSubSp"></span>
+      <span class="st-sub-txt" id="studioSubTxt"></span>
+    </div>
+  </div>
+  <div id="studioFooterBar">
+    <div class="st-ft-brand"><span class="st-ft-dot"></span><span>AI 算法对抗大赛</span></div>
+    <div>14 AI 正式赛 · 3D 2v2 沙滩排球</div>
+  </div>
+</div>
+
+<footer>
+  <button class="btn btn-primary" id="playBtn">⏸ 暂停</button>
+  <button class="btn btn-sm" id="prevRallyBtn">⏮ 上一分</button>
+  <button class="btn btn-sm" id="nextRallyBtn">下一分 ⏭</button>
+  <div class="rally-pills" id="rallyPills"></div>
+  <div class="scrubber">
+    <input type="range" id="scrubber" min="0" max="100" value="0" />
+    <span class="time-lbl" id="timeLbl">0.0s</span>
+  </div>
+  <button class="btn btn-sm speed-btn" data-spd="0.5">0.5x</button>
+  <button class="btn btn-sm speed-btn active" data-spd="1">1x</button>
+  <button class="btn btn-sm speed-btn" data-spd="1.5">1.5x</button>
+  <button class="btn btn-sm active" id="slowMoBtn">精彩慢镜</button>
+</footer>
+
+<script type="module" src="./stage.js"></script>
+</body>
+</html>

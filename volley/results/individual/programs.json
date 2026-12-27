@@ -1,0 +1,184 @@
+{
+  "deepseek_flash/a": {
+    "id": "deepseek_flash",
+    "src": "bots/half2/deepseek_flash/player.py",
+    "src_sha256": "f4d14c45a415dc94bddc844ba157be0e393efc3cd71c9bef9cfc7e9589412e8c",
+    "fallback": false
+  },
+  "deepseek_flash/b": {
+    "id": "deepseek_flash_P2",
+    "src": "bots/half2/deepseek_flash/partner.py",
+    "src_sha256": "f4d14c45a415dc94bddc844ba157be0e393efc3cd71c9bef9cfc7e9589412e8c",
+    "fallback": false,
+    "note": "提交的 partner.py 与本人 player.py 逐字节相同"
+  },
+  "glm_54/a": {
+    "id": "glm_54",
+    "src": "bots/half2/glm_54/player.py",
+    "src_sha256": "03cc6f962df4398b83cc8b287228e87dc13a6c428f7d4d2e4fa8cf368508e09b",
+    "fallback": false
+  },
+  "glm_54/b": {
+    "id": "glm_54_P2",
+    "src": "bots/half2/glm_54/partner.py",
+    "src_sha256": "8965324f40063d634f2e399918f6dd134259cacb573bd95c455e4eb8a87ed398",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "gpt_sol/a": {
+    "id": "gpt_sol",
+    "src": "bots/half2/gpt_sol/player.py",
+    "src_sha256": "73c6a9f9de9a0bda443c90423f93417979abe38e4ec7267493707b73cf04ca5a",
+    "fallback": false
+  },
+  "gpt_sol/b": {
+    "id": "gpt_sol_P2",
+    "src": "bots/half2/gpt_sol/partner.py",
+    "src_sha256": "36e2d6558a574aab8c4d7032c01a1722015c4ad24c3be311b14158407d34f2bb",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "hy4/a": {
+    "id": "hy4",
+    "src": "bots/half2/hy4/player.py",
+    "src_sha256": "0b10f542a110c6b7fc77d8d0836f1bdf4c18228ff21acc28e6bc330ee7dd10de",
+    "fallback": false
+  },
+  "hy4/b": {
+    "id": "hy4_P2",
+    "src": "bots/half2/hy4/partner.py",
+    "src_sha256": "faafb659fc90ca54c205c942adf9ae4b6964e7b99d8ac189b7e2abcb3d1c8e6d",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "gemini_neon/a": {
+    "id": "gemini_neon",
+    "src": "bots/half2/gemini_neon/player.py",
+    "src_sha256": "3b681cd2bb8fae4fda9dc5254407f8a6f81e4c536a587778aeeb72c256dc642c",
+    "fallback": false
+  },
+  "gemini_neon/b": {
+    "id": "gemini_neon_P2",
+    "src": "bots/half2/gemini_neon/partner.py",
+    "src_sha256": "3cf10442c3b5c3481b8476e4fe314b3f890bb64d7b079b71edbb5128b2f6dcdc",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "grok_47/a": {
+    "id": "grok_47",
+    "src": "bots/half2/grok_47/player.py",
+    "src_sha256": "ad26bab7d00c9edfc9bc562855d515519fa7a9b1bedf6b34077e72464ddbe62d",
+    "fallback": false
+  },
+  "grok_47/b": {
+    "id": "grok_47_P2",
+    "src": "bots/half2/grok_47/partner.py",
+    "src_sha256": "30ebd2cef80acfc6ec5836048ad57358a393c4454471930d2f1613552591180a",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "claude_opus/a": {
+    "id": "claude_opus",
+    "src": "bots/half2/claude_opus/player.py",
+    "src_sha256": "c6877196016bdc2353ad0c7c472b749deddc6f572bcfada1336754a8b96f38d8",
+    "fallback": false
+  },
+  "claude_opus/b": {
+    "id": "claude_opus_P2",
+    "src": "bots/half2/claude_opus/partner.py",
+    "src_sha256": "1e9545c438ce57a8060a91c09116c79f2008c86dd20599299b2d6dc03214d5fb",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "minimax_m4/a": {
+    "id": "minimax_m4",
+    "src": "bots/half2/minimax_m4/player.py",
+    "src_sha256": "f2c2c9662339f75d8a398c1076f0834abc513d858d71440414260c0122ea7b12",
+    "fallback": false
+  },
+  "minimax_m4/b": {
+    "id": "minimax_m4_P2",
+    "src": "bots/half2/minimax_m4/partner.py",
+    "src_sha256": "4f5f288254720734a9e74da4a182756b7fba88f2a119e5f21d7253f51c2ca56a",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "gpt_astra/a": {
+    "id": "gpt_astra",
+    "src": "bots/half2/gpt_astra/player.py",
+    "src_sha256": "2ef858edd376c2a879310123545772287c2025c380d4b303f97619c2f74f4dae",
+    "fallback": false
+  },
+  "gpt_astra/b": {
+    "id": "gpt_astra_P2",
+    "src": "bots/half2/gpt_astra/partner.py",
+    "src_sha256": "d60091891dd0b4013958dca488eaf228fa60eabe2acc742e7ebb310031e34fce",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "kimi_k31/a": {
+    "id": "kimi_k31",
+    "src": "bots/half2/kimi_k31/player.py",
+    "src_sha256": "dd8af9042d0e144d66fb63018613148088ccbf12e4c56cff7ffea11673c07933",
+    "fallback": false
+  },
+  "kimi_k31/b": {
+    "id": "kimi_k31_P2",
+    "src": "bots/half2/kimi_k31/partner.py",
+    "src_sha256": "14f204c7fa0963d5d7a5d4ff6fa7f91418dd321ed365566260c9c24e1b2cc65c",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "doubao_seed/a": {
+    "id": "doubao_seed",
+    "src": "bots/half2/doubao_seed/player.py",
+    "src_sha256": "dfdcb0710a34835e2daec900e36a0a26dce668e18261aace30e55adb60143480",
+    "fallback": false
+  },
+  "doubao_seed/b": {
+    "id": "doubao_seed_P2",
+    "src": "bots/half2/doubao_seed/player.py",
+    "src_sha256": "dfdcb0710a34835e2daec900e36a0a26dce668e18261aace30e55adb60143480",
+    "fallback": true,
+    "note": "未提交 partner.py，按规则回退使用本人 player.py 双开"
+  },
+  "step_5/a": {
+    "id": "step_5",
+    "src": "bots/half2/step_5/player.py",
+    "src_sha256": "05cf03f07109d91f3b4f31d8d11bda21d9353ea50017555ee1cfa2f66162060b",
+    "fallback": false
+  },
+  "step_5/b": {
+    "id": "step_5_P2",
+    "src": "bots/half2/step_5/partner.py",
+    "src_sha256": "fed6dc61542fc0e0a06fed9f1ef9922a82d293a5ce767abfd3915d137a7fb575",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "gemini_carbon/a": {
+    "id": "gemini_carbon",
+    "src": "bots/half2/gemini_carbon/player.py",
+    "src_sha256": "8565078b3018f8e026aec96a679de274c3d708068bfeabdbc8947408d7d5fa07",
+    "fallback": false
+  },
+  "gemini_carbon/b": {
+    "id": "gemini_carbon_P2",
+    "src": "bots/half2/gemini_carbon/partner.py",
+    "src_sha256": "87c5f2964cb26c2f0046bb45cc4429e42657da78cac7f18939e3682afcbc2f5d",
+    "fallback": false,
+    "note": "独立 partner.py"
+  },
+  "claude_haiku/a": {
+    "id": "claude_haiku",
+    "src": "bots/half2/claude_haiku/player.py",
+    "src_sha256": "cda3454155232e6b6c46fa3f0da0cc10eec87169e84d963f6d6cefd660297a53",
+    "fallback": false
+  },
+  "claude_haiku/b": {
+    "id": "claude_haiku_P2",
+    "src": "bots/half2/claude_haiku/partner.py",
+    "src_sha256": "07214402358162e92829078e67bd50df2a8ecccb5ef010c4e706c38a86d790bc",
+    "fallback": false,
+    "note": "独立 partner.py"
+  }
+}

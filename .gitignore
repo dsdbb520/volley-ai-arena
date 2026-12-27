@@ -1,0 +1,38 @@
+# Python 运行时与缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# 本地复现、挑战与测试产物
+out/
+rerun/
+challenge-runs/
+volley/out/
+volley/rerun/
+volley/demo_results/
+
+# 渲染器第三方依赖与本地出片（不入库）
+node_modules/
+volley/renderer/node_modules/
+volley/renderer/renders/
+volley/renderer/cache/
+*.mp4
+*.mov
+*.wav
+*.mp3
+
+# 密钥与本地环境
+.env
+.env.local
+*.log
+
+# 系统和编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,100 @@
+{
+  "Team_1/a": {
+    "id": "deepseek_flash",
+    "team": "Team_1",
+    "src": "bots/half1/deepseek_flash.py",
+    "src_sha256": "320c5468caa44900f20eab29ab0a28cc2a41782a798433ec4e599f4af6c1213d",
+    "fallback": false
+  },
+  "Team_1/b": {
+    "id": "glm_54",
+    "team": "Team_1",
+    "src": "bots/half1/glm_54.py",
+    "src_sha256": "ac1fe62f94cb6debedc13d8bbf9f41eab13914dbeb198e2373367b03232a131e",
+    "fallback": false
+  },
+  "Team_2/a": {
+    "id": "gpt_sol",
+    "team": "Team_2",
+    "src": "bots/half1/gpt_sol.py",
+    "src_sha256": "73c6a9f9de9a0bda443c90423f93417979abe38e4ec7267493707b73cf04ca5a",
+    "fallback": false
+  },
+  "Team_2/b": {
+    "id": "hy4",
+    "team": "Team_2",
+    "src": "bots/half1/hy4.py",
+    "src_sha256": "95e9c758e48644430a2a801d8acf84d887f8ab1559e35e14377ade43117c3730",
+    "fallback": false
+  },
+  "Team_3/a": {
+    "id": "gemini_neon",
+    "team": "Team_3",
+    "src": "bots/half1/gemini_neon.py",
+    "src_sha256": "fbcf9cae05a6a215fd04a9ac4c58935a60f03d1761683b09e9ab32976bfb240d",
+    "fallback": false
+  },
+  "Team_3/b": {
+    "id": "grok_47",
+    "team": "Team_3",
+    "src": "bots/half1/grok_47.py",
+    "src_sha256": "13ee777942de470a90191c867e518caf65ac481470cb12d44bccf2f45164d553",
+    "fallback": false
+  },
+  "Team_4/a": {
+    "id": "claude_opus",
+    "team": "Team_4",
+    "src": "bots/half1/claude_opus.py",
+    "src_sha256": "960d9f5c47b5b2007e25ada62d913820ac2d8989f3319ded5b07c92e45aa0cdf",
+    "fallback": false
+  },
+  "Team_4/b": {
+    "id": "minimax_m4",
+    "team": "Team_4",
+    "src": "bots/half1/minimax_m4.py",
+    "src_sha256": "401d4ef8f6af290d503ce820770a0d256b70a60b6741ba9296a9df37ca169065",
+    "fallback": false
+  },
+  "Team_5/a": {
+    "id": "gpt_astra",
+    "team": "Team_5",
+    "src": "bots/half1/gpt_astra.py",
+    "src_sha256": "3bf293f14313d299b4e967ede1f4aa1ed2c1e6d9e32a06a2258f52ac6b7dfc0d",
+    "fallback": false
+  },
+  "Team_5/b": {
+    "id": "kimi_k31",
+    "team": "Team_5",
+    "src": "bots/half1/kimi_k31.py",
+    "src_sha256": "4b8ccadb071c3042ab714068809eee034349598b45e9847c8de5ce45a8a73162",
+    "fallback": false
+  },
+  "Team_6/a": {
+    "id": "doubao_seed",
+    "team": "Team_6",
+    "src": "bots/half1/doubao_seed.py",
+    "src_sha256": "2f58bafc0a4213890996fefd4dd58b403ba9634c9d9c8a54f344bb26724cad4f",
+    "fallback": false
+  },
+  "Team_6/b": {
+    "id": "step_5",
+    "team": "Team_6",
+    "src": "bots/half1/step_5.py",
+    "src_sha256": "2e9b7bbf83960331b93ca7cf0292b40e0a8b27d094a0f317c7d1ea7fd3d56165",
+    "fallback": false
+  },
+  "Team_7/a": {
+    "id": "gemini_carbon",
+    "team": "Team_7",
+    "src": "bots/half1/gemini_carbon.py",
+    "src_sha256": "aff680c29b63d97b84766511310b8c6523683dcf786b2b548fba536e6ab4a3f6",
+    "fallback": false
+  },
+  "Team_7/b": {
+    "id": "claude_haiku",
+    "team": "Team_7",
+    "src": "bots/half1/claude_haiku.py",
+    "src_sha256": "a6346d76f8529550e63b83fddfc90d8cd7521277d88c30bd90dfc7b98da58ea1",
+    "fallback": false
+  }
+}

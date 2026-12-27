@@ -1,0 +1,100 @@
+{
+  "Team_1/a": {
+    "id": "deepseek_flash",
+    "team": "Team_1",
+    "src": "bots/half2/deepseek_flash/player.py",
+    "src_sha256": "f4d14c45a415dc94bddc844ba157be0e393efc3cd71c9bef9cfc7e9589412e8c",
+    "fallback": false
+  },
+  "Team_1/b": {
+    "id": "glm_54",
+    "team": "Team_1",
+    "src": "bots/half2/glm_54/player.py",
+    "src_sha256": "03cc6f962df4398b83cc8b287228e87dc13a6c428f7d4d2e4fa8cf368508e09b",
+    "fallback": false
+  },
+  "Team_2/a": {
+    "id": "gpt_sol",
+    "team": "Team_2",
+    "src": "bots/half2/gpt_sol/player.py",
+    "src_sha256": "73c6a9f9de9a0bda443c90423f93417979abe38e4ec7267493707b73cf04ca5a",
+    "fallback": false
+  },
+  "Team_2/b": {
+    "id": "hy4",
+    "team": "Team_2",
+    "src": "bots/half2/hy4/player.py",
+    "src_sha256": "0b10f542a110c6b7fc77d8d0836f1bdf4c18228ff21acc28e6bc330ee7dd10de",
+    "fallback": false
+  },
+  "Team_3/a": {
+    "id": "gemini_neon",
+    "team": "Team_3",
+    "src": "bots/half2/gemini_neon/player.py",
+    "src_sha256": "3b681cd2bb8fae4fda9dc5254407f8a6f81e4c536a587778aeeb72c256dc642c",
+    "fallback": false
+  },
+  "Team_3/b": {
+    "id": "grok_47",
+    "team": "Team_3",
+    "src": "bots/half2/grok_47/player.py",
+    "src_sha256": "ad26bab7d00c9edfc9bc562855d515519fa7a9b1bedf6b34077e72464ddbe62d",
+    "fallback": false
+  },
+  "Team_4/a": {
+    "id": "claude_opus",
+    "team": "Team_4",
+    "src": "bots/half2/claude_opus/player.py",
+    "src_sha256": "c6877196016bdc2353ad0c7c472b749deddc6f572bcfada1336754a8b96f38d8",
+    "fallback": false
+  },
+  "Team_4/b": {
+    "id": "minimax_m4",
+    "team": "Team_4",
+    "src": "bots/half2/minimax_m4/player.py",
+    "src_sha256": "f2c2c9662339f75d8a398c1076f0834abc513d858d71440414260c0122ea7b12",
+    "fallback": false
+  },
+  "Team_5/a": {
+    "id": "gpt_astra",
+    "team": "Team_5",
+    "src": "bots/half2/gpt_astra/player.py",
+    "src_sha256": "2ef858edd376c2a879310123545772287c2025c380d4b303f97619c2f74f4dae",
+    "fallback": false
+  },
+  "Team_5/b": {
+    "id": "kimi_k31",
+    "team": "Team_5",
+    "src": "bots/half2/kimi_k31/player.py",
+    "src_sha256": "dd8af9042d0e144d66fb63018613148088ccbf12e4c56cff7ffea11673c07933",
+    "fallback": false
+  },
+  "Team_6/a": {
+    "id": "doubao_seed",
+    "team": "Team_6",
+    "src": "bots/half2/doubao_seed/player.py",
+    "src_sha256": "dfdcb0710a34835e2daec900e36a0a26dce668e18261aace30e55adb60143480",
+    "fallback": false
+  },
+  "Team_6/b": {
+    "id": "step_5",
+    "team": "Team_6",
+    "src": "bots/half2/step_5/player.py",
+    "src_sha256": "05cf03f07109d91f3b4f31d8d11bda21d9353ea50017555ee1cfa2f66162060b",
+    "fallback": false
+  },
+  "Team_7/a": {
+    "id": "gemini_carbon",
+    "team": "Team_7",
+    "src": "bots/half2/gemini_carbon/player.py",
+    "src_sha256": "8565078b3018f8e026aec96a679de274c3d708068bfeabdbc8947408d7d5fa07",
+    "fallback": false
+  },
+  "Team_7/b": {
+    "id": "claude_haiku",
+    "team": "Team_7",
+    "src": "bots/half2/claude_haiku/player.py",
+    "src_sha256": "cda3454155232e6b6c46fa3f0da0cc10eec87169e84d963f6d6cefd660297a53",
+    "fallback": false
+  }
+}

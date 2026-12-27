@@ -1,0 +1,380 @@
+[
+  {
+    "phase": "final",
+    "sampled_for": "Team_1",
+    "id": "Team_4-Team_1-s1003",
+    "seed": 1003,
+    "seats": [
+      "Team_4/b",
+      "Team_4/a",
+      "Team_1/b",
+      "Team_1/a"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/final/Team_4-Team_1-s1003.json.gz",
+    "sha256": "f600b98d00849664af8a194c8cedb606b25e4c99d1ee4ab8ecaade11c98fc618"
+  },
+  {
+    "phase": "final",
+    "sampled_for": "Team_2",
+    "id": "Team_2-Team_1-s1005",
+    "seed": 1005,
+    "seats": [
+      "Team_2/b",
+      "Team_2/a",
+      "Team_1/b",
+      "Team_1/a"
+    ],
+    "score": [
+      7,
+      3
+    ],
+    "file": "replays/final/Team_2-Team_1-s1005.json.gz",
+    "sha256": "be43cecbc6eda0313dc4c804e32683e9e3ac90fbb3365616096ea66ff812a690"
+  },
+  {
+    "phase": "final",
+    "sampled_for": "Team_3",
+    "id": "Team_3-Team_5-s1002",
+    "seed": 1002,
+    "seats": [
+      "Team_3/a",
+      "Team_3/b",
+      "Team_5/a",
+      "Team_5/b"
+    ],
+    "score": [
+      0,
+      7
+    ],
+    "file": "replays/final/Team_3-Team_5-s1002.json.gz",
+    "sha256": "9384231d1ee23c9dc2e581ea8e1d0d5ae66b94afe2a55a32618ba81b9984d3f5"
+  },
+  {
+    "phase": "final",
+    "sampled_for": "Team_4",
+    "id": "Team_4-Team_1-s1005",
+    "seed": 1005,
+    "seats": [
+      "Team_4/b",
+      "Team_4/a",
+      "Team_1/b",
+      "Team_1/a"
+    ],
+    "score": [
+      7,
+      1
+    ],
+    "file": "replays/final/Team_4-Team_1-s1005.json.gz",
+    "sha256": "2539b08afb8005edc93642d586e38819796b8a88311214e1530b7880fb92a966"
+  },
+  {
+    "phase": "final",
+    "sampled_for": "Team_5",
+    "id": "Team_5-Team_3-s1005",
+    "seed": 1005,
+    "seats": [
+      "Team_5/b",
+      "Team_5/a",
+      "Team_3/b",
+      "Team_3/a"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/final/Team_5-Team_3-s1005.json.gz",
+    "sha256": "2d95e5663a33a177fc997899778b91faea727ce8d5e59ba4e8cac4089c5bd19e"
+  },
+  {
+    "phase": "final",
+    "sampled_for": "Team_6",
+    "id": "Team_4-Team_6-s1002",
+    "seed": 1002,
+    "seats": [
+      "Team_4/a",
+      "Team_4/b",
+      "Team_6/a",
+      "Team_6/b"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/final/Team_4-Team_6-s1002.json.gz",
+    "sha256": "d60575e06523671a7717adab2fb441c83c2bfee9a98448fc968be36ee68f7927"
+  },
+  {
+    "phase": "final",
+    "sampled_for": "Team_7",
+    "id": "Team_2-Team_7-s1004",
+    "seed": 1004,
+    "seats": [
+      "Team_2/a",
+      "Team_2/b",
+      "Team_7/a",
+      "Team_7/b"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/final/Team_2-Team_7-s1004.json.gz",
+    "sha256": "952f72b7893197ff2b46a6e6d12339fdac2936fc4261588d0550aad20a3bf731"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "claude_haiku",
+    "id": "claude_haiku-minimax_m4-s1001",
+    "seed": 1001,
+    "seats": [
+      "claude_haiku/b",
+      "claude_haiku/a",
+      "minimax_m4/b",
+      "minimax_m4/a"
+    ],
+    "score": [
+      0,
+      7
+    ],
+    "file": "replays/individual/claude_haiku-minimax_m4-s1001.json.gz",
+    "sha256": "7ea6d4f3ab90320d2e7069a3b4864ff7e0f62b3b03d06ee3c99f18d5b76ba4ea"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "claude_opus",
+    "id": "glm_54-claude_opus-s1002",
+    "seed": 1002,
+    "seats": [
+      "glm_54/a",
+      "glm_54/b",
+      "claude_opus/a",
+      "claude_opus/b"
+    ],
+    "score": [
+      0,
+      7
+    ],
+    "file": "replays/individual/glm_54-claude_opus-s1002.json.gz",
+    "sha256": "cb4b8f1c63ba61f205ff037fb3a0cb03e26812896a89aa75a8a77fc590332c99"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "deepseek_flash",
+    "id": "deepseek_flash-gpt_astra-s1000",
+    "seed": 1000,
+    "seats": [
+      "deepseek_flash/a",
+      "deepseek_flash/b",
+      "gpt_astra/a",
+      "gpt_astra/b"
+    ],
+    "score": [
+      0,
+      7
+    ],
+    "file": "replays/individual/deepseek_flash-gpt_astra-s1000.json.gz",
+    "sha256": "a6817d72f69732a0ffc31d5a098b34d61387db2fa8205d6dae2a37ae555d819c"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "doubao_seed",
+    "id": "gpt_sol-doubao_seed-s1000",
+    "seed": 1000,
+    "seats": [
+      "gpt_sol/a",
+      "gpt_sol/b",
+      "doubao_seed/a",
+      "doubao_seed/b"
+    ],
+    "score": [
+      7,
+      1
+    ],
+    "file": "replays/individual/gpt_sol-doubao_seed-s1000.json.gz",
+    "sha256": "b9ed9412caf0e185bfed752c0c9ecd0df8e279c26d08b0ccaf37a8db3da55f25"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "gemini_carbon",
+    "id": "claude_haiku-gemini_carbon-s1001",
+    "seed": 1001,
+    "seats": [
+      "claude_haiku/b",
+      "claude_haiku/a",
+      "gemini_carbon/b",
+      "gemini_carbon/a"
+    ],
+    "score": [
+      0,
+      7
+    ],
+    "file": "replays/individual/claude_haiku-gemini_carbon-s1001.json.gz",
+    "sha256": "ddd3b3159911c3866acbf913f391aae946e6cebc75cda0a56a3e6e81e237c8a2"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "gemini_neon",
+    "id": "gemini_neon-grok_47-s1000",
+    "seed": 1000,
+    "seats": [
+      "gemini_neon/a",
+      "gemini_neon/b",
+      "grok_47/a",
+      "grok_47/b"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/individual/gemini_neon-grok_47-s1000.json.gz",
+    "sha256": "5d42f52f711eb57e30e1a734ba38f2bb4b665c4f341ed592d256f9a29fc7778b"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "glm_54",
+    "id": "glm_54-grok_47-s1002",
+    "seed": 1002,
+    "seats": [
+      "glm_54/a",
+      "glm_54/b",
+      "grok_47/a",
+      "grok_47/b"
+    ],
+    "score": [
+      7,
+      2
+    ],
+    "file": "replays/individual/glm_54-grok_47-s1002.json.gz",
+    "sha256": "b1ebd57f5840d160ae5ce43f38bc137b0730f2fb3e5c60d7579979a1b14b8cdf"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "gpt_astra",
+    "id": "step_5-gpt_astra-s1003",
+    "seed": 1003,
+    "seats": [
+      "step_5/b",
+      "step_5/a",
+      "gpt_astra/b",
+      "gpt_astra/a"
+    ],
+    "score": [
+      1,
+      7
+    ],
+    "file": "replays/individual/step_5-gpt_astra-s1003.json.gz",
+    "sha256": "c598e4ee57fd04037af7a4ea6b7d24722851dd13643af5e877fb18b283395888"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "gpt_sol",
+    "id": "gpt_sol-gemini_neon-s1002",
+    "seed": 1002,
+    "seats": [
+      "gpt_sol/a",
+      "gpt_sol/b",
+      "gemini_neon/a",
+      "gemini_neon/b"
+    ],
+    "score": [
+      2,
+      7
+    ],
+    "file": "replays/individual/gpt_sol-gemini_neon-s1002.json.gz",
+    "sha256": "7aa9bb1a86dbdd2353b84b219b900c8b538b5499f44a17ba8c29189c9564f752"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "grok_47",
+    "id": "deepseek_flash-grok_47-s1002",
+    "seed": 1002,
+    "seats": [
+      "deepseek_flash/a",
+      "deepseek_flash/b",
+      "grok_47/a",
+      "grok_47/b"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/individual/deepseek_flash-grok_47-s1002.json.gz",
+    "sha256": "dd503ea31d78d441181da74a9628e2f809b601bc24f5239b9f66500441c5479a"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "hy4",
+    "id": "gpt_astra-hy4-s1003",
+    "seed": 1003,
+    "seats": [
+      "gpt_astra/b",
+      "gpt_astra/a",
+      "hy4/b",
+      "hy4/a"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/individual/gpt_astra-hy4-s1003.json.gz",
+    "sha256": "ea22abeb4bd6a2483f7e6bc9d154485c767311624506952524d9c6d4969f8a57"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "kimi_k31",
+    "id": "kimi_k31-gpt_astra-s1003",
+    "seed": 1003,
+    "seats": [
+      "kimi_k31/b",
+      "kimi_k31/a",
+      "gpt_astra/b",
+      "gpt_astra/a"
+    ],
+    "score": [
+      0,
+      7
+    ],
+    "file": "replays/individual/kimi_k31-gpt_astra-s1003.json.gz",
+    "sha256": "e211bd779bb92938f589571d7a0910919be8fb1ee673405526a5fad897a107bb"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "minimax_m4",
+    "id": "minimax_m4-step_5-s1002",
+    "seed": 1002,
+    "seats": [
+      "minimax_m4/a",
+      "minimax_m4/b",
+      "step_5/a",
+      "step_5/b"
+    ],
+    "score": [
+      7,
+      0
+    ],
+    "file": "replays/individual/minimax_m4-step_5-s1002.json.gz",
+    "sha256": "e072ae729220a752f8eb2a4f88548e65593f9c664bd343a267f579d634557f2c"
+  },
+  {
+    "phase": "individual",
+    "sampled_for": "step_5",
+    "id": "step_5-minimax_m4-s1001",
+    "seed": 1001,
+    "seats": [
+      "step_5/b",
+      "step_5/a",
+      "minimax_m4/b",
+      "minimax_m4/a"
+    ],
+    "score": [
+      0,
+      7
+    ],
+    "file": "replays/individual/step_5-minimax_m4-s1001.json.gz",
+    "sha256": "1c87842c2491bd56417fab93fec911a99b58f9c97ef1a0aadd07f51c26fc0af7"
+  }
+]

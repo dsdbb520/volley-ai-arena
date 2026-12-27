@@ -1,0 +1,20 @@
+{
+  "group_a": [
+    {"name": "gpt_astra", "model": "GPT-6.3 Astra", "cli": "Codex", "effort": "xhigh"},
+    {"name": "gemini_neon", "model": "Gemini 4 Neon", "cli": "Antigravity", "effort": "xhigh"},
+    {"name": "gemini_carbon", "model": "Gemini 4 Carbon", "cli": "Antigravity", "effort": "high"},
+    {"name": "claude_opus", "model": "Claude Opus 5.5", "cli": "Antigravity", "effort": "high"},
+    {"name": "gpt_sol", "model": "GPT-6.2 Sol", "cli": "Codex", "effort": "xhigh"},
+    {"name": "deepseek_flash", "model": "DeepSeek V4.1 Flash", "cli": "OpenCode", "effort": "high"},
+    {"name": "doubao_seed", "model": "豆包 Seed 2.1 Pro", "cli": "OpenCode", "effort": "xhigh"}
+  ],
+  "group_b": [
+    {"name": "glm_54", "model": "GLM-5.4", "cli": "OpenCode", "effort": "xhigh"},
+    {"name": "minimax_m4", "model": "MiniMax M4", "cli": "OpenCode", "effort": "xhigh"},
+    {"name": "kimi_k31", "model": "Kimi K3.1 Pro", "cli": "OpenCode", "effort": "high"},
+    {"name": "grok_47", "model": "Grok 4.7", "cli": "OpenCode", "effort": "high"},
+    {"name": "claude_haiku", "model": "Claude Haiku 5.5", "cli": "OpenCode", "effort": "high"},
+    {"name": "step_5", "model": "阶跃 Step 5", "cli": "OpenCode", "effort": "xhigh"},
+    {"name": "hy4", "model": "腾讯混元 Hy4", "cli": "OpenCode", "effort": "high"}
+  ]
+}

@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 3D 2v2 沙滩排球 · 直播观战回放</title>
+<style>
+  :root {
+    --bg: #0f1520;
+    --bar: #151c2a;
+    --line: #273248;
+    --text: #f1f5f9;
+    --blue: #2563eb;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    display: grid;
+    grid-template-rows: 58px 1fr 56px;
+    height: 100vh;
+  }
+
+  /* ── Top Scoreboard Bar ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+    gap: 10px;
+  }
+  .left-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand { font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+  .preset-group { display: flex; gap: 5px; }
+  .pill {
+    appearance: none;
+    border: 1px solid #334155;
+    background: #1d2638;
+    color: #cbd5e1;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: #64748b; color: #fff; }
+  .pill.active { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }
+
+  .scoreboard {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0c111b;
+    border: 1px solid #2b364f;
+    border-radius: 10px;
+    padding: 4px 14px;
+    white-space: nowrap;
+  }
+  .team-box { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.blue { background: var(--blue); }
+  .dot.red { background: var(--red); }
+  .score-num { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 22px; text-align: center; }
+  .score-sep { color: #64748b; font-weight: 800; font-size: 16px; }
+
+  .right-group { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .meta-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    background: #1e293b;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 3D Court Canvas Stage ── */
+  main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    min-height: 0;
+  }
+  .court-wrap {
+    width: 100%;
+    height: 100%;
+    max-width: calc((100vh - 134px) * 1.78);
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    border: 2px solid #2b364f;
+    position: relative;
+    background: #0ea5e9;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  .banner-toast {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.92);
+    padding: 7px 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(15, 23, 42, 0.9);
+    border: 2px solid rgba(255,255,255,0.28);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+  }
+  .banner-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  .banner-toast.combo { background: linear-gradient(135deg, #ea580c, #dc2626); border-color: #fde047; }
+  .banner-toast.block { background: linear-gradient(135deg, #0d9488, #0284c7); border-color: #67e8f9; }
+  .banner-toast.bonk { background: #7c3aed; border-color: #fde047; }
+  .banner-toast.out { background: #b45309; border-color: #fde68a; }
+  .banner-toast.point-blue { background: #1d4ed8; border-color: #93c5fd; }
+  .banner-toast.point-red { background: #b91c1c; border-color: #fca5a5; }
+
+  .cam-switcher {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    display: flex;
+    gap: 5px;
+    background: rgba(15, 23, 42, 0.72);
+    padding: 4px;
+    border-radius: 8px;
+    backdrop-filter: blur(6px);
+  }
+
+  /* ── Bottom Bar ── */
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid #334155;
+    background: #20293d;
+    color: #e2e8f0;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #2c3852; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+  .btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+
+  .rally-pills { display: flex; gap: 4px; max-width: 320px; overflow-x: auto; }
+  .r-pill {
+    appearance: none;
+    border: 1px solid #334155;
+    background: #141a27;
+    color: #94a3b8;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .r-pill.win-0 { border-color: rgba(37,99,235,0.6); color: #93c5fd; }
+  .r-pill.win-1 { border-color: rgba(220,38,38,0.6); color: #fca5a5; }
+  .r-pill.active { background: #f8fafc; color: #0f172a; border-color: #fff; }
+
+  .scrubber { flex: 1; display: flex; align-items: center; gap: 8px; }
+  input[type="range"] { flex: 1; accent-color: #3b82f6; cursor: pointer; }
+  .time-lbl { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: #cbd5e1; min-width: 42px; text-align: right; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="left-group">
+      <span class="brand">🏐 AI 3D 2v2 排球</span>
+      <div class="preset-group" id="presetGroup"></div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="team-box">
+        <span class="dot blue"></span>
+        <span id="name0">蓝队</span>
+        <span class="score-num" id="score0">0</span>
+      </div>
+      <span class="score-sep">:</span>
+      <div class="team-box">
+        <span class="score-num" id="score1">0</span>
+        <span id="name1">红队</span>
+        <span class="dot red"></span>
+      </div>
+    </div>
+
+    <div class="right-group">
+      <span class="meta-pill" id="rallyBadge">第 1 球</span>
+      <span class="meta-pill" id="touchBadge">触球 0/3</span>
+      <input type="file" id="fileInput" accept=".json,.gz" class="hidden" />
+      <button class="btn btn-sm" id="openBtn">打开回放</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="court-wrap">
+      <canvas id="courtCanvas" width="1280" height="720"></canvas>
+      <div class="banner-toast" id="bannerToast"></div>
+      <div class="cam-switcher">
+        <button class="pill active cam-btn" data-cam="broadcast">📺 直播视角</button>
+        <button class="pill cam-btn" data-cam="tactical">🎥 战术高空</button>
+        <button class="pill cam-btn" data-cam="corner">🏟️ 场边低角</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <button class="btn btn-primary" id="playBtn">⏸ 暂停</button>
+    <button class="btn btn-sm" id="prevRallyBtn">⏮ 上一分</button>
+    <button class="btn btn-sm" id="nextRallyBtn">下一分 ⏭</button>
+    <div class="rally-pills" id="rallyPills"></div>
+    <div class="scrubber">
+      <input type="range" id="scrubber" min="0" max="100" value="0" />
+      <span class="time-lbl" id="timeLbl">0.0s</span>
+    </div>
+    <button class="btn btn-sm speed-btn" data-spd="0.5">0.5x</button>
+    <button class="btn btn-sm speed-btn active" data-spd="1">1x</button>
+    <button class="btn btn-sm speed-btn" data-spd="1.5">1.5x</button>
+    <button class="btn btn-sm active" id="slowMoBtn">精彩慢镜</button>
+  </footer>
+</div>
+
+<script src="demo_results/showcase_bundle.js"></script>
+<script>
+(() => {
+  const canvas = document.getElementById("courtCanvas");
+  const ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+
+  const REPLAY_FPS = 30;
+  let matchData = null;
+  let rallyIdx = 0;
+  let frameFloat = 0;
+  let playing = true;
+  let speed = 1.0;
+  let slowMoEnabled = true;
+  let slowMoTimer = 0;
+  let rallyPauseTimer = 0;
+  let lastTs = 0;
+  let lastEventFrame = -1;
+  let camMode = "broadcast";
+
+  let trail = [];
+  let popups = [];
+  let particles = [];
+  let landMark = null; // {x, y, out, life}
+  let toastTimer = 0;
+  let ballAngle = 0;
+
+  // ── True 3D Pinhole Perspective Camera ──────────────────────────────────
+  const CAMERAS = {
+    broadcast: { pos: [8.0, -10.8, 9.5], target: [8.0, 4.1, 1.05], fov: 44 },
+    tactical:  { pos: [8.0, -6.2, 15.8], target: [8.0, 4.0, 0.3],  fov: 46 },
+    corner:    { pos: [-4.2, -5.8, 6.2], target: [8.4, 4.0, 1.4],  fov: 46 },
+  };
+
+  function buildCam(mode) {
+    const c = CAMERAS[mode] || CAMERAS.broadcast;
+    const [cx, cy, cz] = c.pos;
+    const [tx, ty, tz] = c.target;
+    const fx = tx - cx, fy = ty - cy, fz = tz - cz;
+    const fm = Math.hypot(fx, fy, fz);
+    const fwd = [fx / fm, fy / fm, fz / fm];
+    // World up = (0, 0, 1); right = normalize(fwd x up)
+    let rx = fwd[1] * 1 - fwd[2] * 0;
+    let ry = fwd[2] * 0 - fwd[0] * 1;
+    let rz = fwd[0] * 0 - fwd[1] * 0;
+    const rm = Math.hypot(rx, ry, rz) || 1;
+    const right = [rx / rm, ry / rm, rz / rm];
+    // true up = right x fwd
+    const up = [
+      right[1] * fwd[2] - right[2] * fwd[1],
+      right[2] * fwd[0] - right[0] * fwd[2],
+      right[0] * fwd[1] - right[1] * fwd[0],
+    ];
+    const focal = (canvas.height * 0.5) / Math.tan((c.fov * Math.PI) / 360);
+    return { pos: c.pos, fwd, right, up, focal };
+  }
+
+  function project(cam, x, y, z) {
+    const dx = x - cam.pos[0];
+    const dy = y - cam.pos[1];
+    const dz = z - cam.pos[2];
+    const depth = dx * cam.fwd[0] + dy * cam.fwd[1] + dz * cam.fwd[2];
+    const safeDepth = Math.max(0.5, depth);
+    const px = dx * cam.right[0] + dy * cam.right[1] + dz * cam.right[2];
+    const py = dx * cam.up[0] + dy * cam.up[1] + dz * cam.up[2];
+    const scale = cam.focal / safeDepth;
+    return {
+      sx: canvas.width * 0.5 + px * scale,
+      sy: canvas.height * 0.52 - py * scale,
+      scale,
+      depth,
+    };
+  }
+
+  function poly3D(cam, pts, fill, stroke, lineWidth = 2) {
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const pr = project(cam, p[0], p[1], p[2]);
+      if (i === 0) ctx.moveTo(pr.sx, pr.sy);
+      else ctx.lineTo(pr.sx, pr.sy);
+    });
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+  }
+
+  function line3D(cam, p1, p2, color, width = 2, dash = null) {
+    const a = project(cam, p1[0], p1[1], p1[2]);
+    const b = project(cam, p2[0], p2[1], p2[2]);
+    ctx.save();
+    if (dash) ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx, b.sy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function showToast(text, cls, duration = 1.2) {
+    const el = $("bannerToast");
+    el.textContent = text;
+    el.className = `banner-toast show ${cls || ""}`;
+    toastTimer = duration;
+  }
+
+  function spawnParticles(x, y, z, color, count, spd = 1.0) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = (1.2 + Math.random() * 3.6) * spd;
+      particles.push({
+        x, y, z,
+        vx: Math.cos(a) * r,
+        vy: Math.sin(a) * r,
+        vz: 1.5 + Math.random() * 3.5,
+        life: 0.38 + Math.random() * 0.28,
+        maxLife: 0.66,
+        r: 3 + Math.random() * 3.5,
+        color,
+      });
+    }
+  }
+
+  function spawnPopup(x, y, z, text, color) {
+    popups.push({ x, y, z, text, color, life: 1.05, maxLife: 1.05 });
+  }
+
+  function setRally(idx) {
+    if (!matchData) return;
+    const rallies = matchData.replay?.rallies || [];
+    if (!rallies.length) return;
+    rallyIdx = Math.max(0, Math.min(rallies.length - 1, idx));
+    frameFloat = 0;
+    lastEventFrame = -1;
+    rallyPauseTimer = 0;
+    slowMoTimer = 0;
+    trail = [];
+    popups = [];
+    particles = [];
+    landMark = null;
+    updateHeader();
+  }
+
+  function updateHeader() {
+    const rallies = matchData.replay?.rallies || [];
+    const cur = rallies[rallyIdx];
+    const prev = rallyIdx > 0 ? rallies[rallyIdx - 1] : null;
+    const sc = (frameFloat >= (cur?.frames?.length || 1) - 1.5)
+      ? (cur?.score_after || [0, 0])
+      : (prev?.score_after || [0, 0]);
+    $("score0").textContent = sc[0];
+    $("score1").textContent = sc[1];
+    $("rallyBadge").textContent = `第 ${rallyIdx + 1} / ${rallies.length} 球`;
+    document.querySelectorAll(".r-pill").forEach((el, i) => el.classList.toggle("active", i === rallyIdx));
+  }
+
+  function loadMatch(data) {
+    matchData = data;
+    $("name0").textContent = data.players?.[0]?.name || "蓝队";
+    $("name1").textContent = data.players?.[1]?.name || "红队";
+    const rallies = data.replay?.rallies || [];
+    $("rallyPills").innerHTML = rallies.map((r, i) =>
+      `<button class="r-pill win-${r.scorer_idx}" data-i="${i}">R${i + 1}</button>`
+    ).join("");
+    $("rallyPills").querySelectorAll(".r-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setRally(Number(btn.dataset.i));
+        playing = true;
+        $("playBtn").textContent = "⏸ 暂停";
+      });
+    });
+    setRally(0);
+    playing = true;
+    $("playBtn").textContent = "⏸ 暂停";
+  }
+
+  function processEvents(evList) {
+    if (!evList || !evList.length) return;
+    const pNames = [matchData.players[0].name, matchData.players[1].name];
+    for (const ev of evList) {
+      if (ev.type === "combo_spike") {
+        showToast(`🔥 ${pNames[ev.team]} · 3D 二传配合扣杀！`, "combo", 1.25);
+        spawnPopup(ev.x, ev.y, ev.z + 0.9, "🔥 配合扣杀!", "#ea580c");
+        spawnParticles(ev.x, ev.y, ev.z, "#f97316", 18, 1.3);
+        if (slowMoEnabled) slowMoTimer = 0.62;
+      } else if (ev.type === "block") {
+        showToast(`🧱 ${pNames[ev.team]} · 网前封死拦网！`, "block", 1.2);
+        spawnPopup(ev.x, ev.y, ev.z + 0.9, "🧱 拦网封死!", "#0284c7");
+        spawnParticles(ev.x, ev.y, ev.z, "#38bdf8", 16, 1.2);
+        if (slowMoEnabled) slowMoTimer = 0.55;
+      } else if (ev.type === "block_tool") {
+        showToast(`✋ 打手变线！球擦过拦网手！`, "block", 1.1);
+        spawnPopup(ev.x, ev.y, ev.z + 0.85, "✋ 打手!", "#0891b2");
+        spawnParticles(ev.x, ev.y, ev.z, "#67e8f9", 10, 1.0);
+      } else if (ev.type === "spike") {
+        spawnPopup(ev.x, ev.y, ev.z + 0.8, "扣杀!", ev.team === 0 ? "#1d4ed8" : "#b91c1c");
+        spawnParticles(ev.x, ev.y, ev.z, ev.team === 0 ? "#3b82f6" : "#ef4444", 10, 1.0);
+      } else if (ev.type === "bonk") {
+        showToast(`💥 ${pNames[ev.team]} · 队友抢球撞车！`, "bonk", 1.15);
+        spawnPopup(ev.x, ev.y, ev.z + 0.8, "💥 撞头!", "#7c3aed");
+        spawnParticles(ev.x, ev.y, ev.z, "#facc15", 14, 1.1);
+        if (slowMoEnabled) slowMoTimer = 0.45;
+      } else if (ev.type === "dive") {
+        spawnPopup(ev.x, ev.y, 1.2, "🤸 鱼跃救球", "#0f766e");
+        spawnParticles(ev.x, ev.y, 0.2, "#eab308", 12, 0.9);
+      } else if (ev.type === "fault") {
+        showToast(`⚠️ ${pNames[ev.team]} 4次触球违例！`, ev.team === 0 ? "point-red" : "point-blue", 1.35);
+      } else if (ev.type === "point") {
+        const sc = matchData.replay.rallies[rallyIdx].score_after;
+        $("score0").textContent = sc[0];
+        $("score1").textContent = sc[1];
+        const isOut = ev.reason === "out_of_bounds";
+        landMark = { x: ev.x, y: ev.y, out: isOut, life: 1.5 };
+        if (isOut) {
+          showToast(`🚩 界外球 (OUT)！${pNames[ev.scorer]} 得分 (${sc[0]}:${sc[1]})`, "out", 1.35);
+          spawnPopup(ev.x, ev.y, 1.0, "OUT 界外!", "#dc2626");
+        } else {
+          showToast(`🏆 界内落地！${pNames[ev.scorer]} 得分 (${sc[0]}:${sc[1]})`, ev.scorer === 0 ? "point-blue" : "point-red", 1.35);
+        }
+        spawnParticles(ev.x, ev.y, 0.2, isOut ? "#f59e0b" : (ev.scorer === 0 ? "#3b82f6" : "#ef4444"), 20, 1.1);
+      }
+    }
+  }
+
+  function drawScene(fA, fB, alpha, court) {
+    const W = canvas.width, H = canvas.height;
+    const cam = buildCam(camMode);
+    const lerp = (a, b) => a + (b - a) * alpha;
+    const CX = court.x, CY = court.y, NX = court.net_x, NH = court.net_h, M = court.margin;
+
+    // 1. Bright Coastal Stadium Sky + Ocean Horizon
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#7dd3fc");
+    sky.addColorStop(0.38, "#bae6fd");
+    sky.addColorStop(0.62, "#e0f2fe");
+    sky.addColorStop(1, "#0284c7");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Outer Stadium Turquoise Surround & Golden Sand Apron
+    poly3D(cam, [
+      [-M - 2.2, -M - 1.8, 0], [CX + M + 2.2, -M - 1.8, 0],
+      [CX + M + 2.2, CY + M + 1.8, 0], [-M - 2.2, CY + M + 1.8, 0],
+    ], "#0e7490", "#155e75", 2);
+
+    // Playable Outer Sand Runoff Zone
+    poly3D(cam, [
+      [-M, -M, 0], [CX + M, -M, 0], [CX + M, CY + M, 0], [-M, CY + M, 0],
+    ], "#e6c994", "#c8a972", 2);
+
+    // Official In-Bounds Beach Court [0, 16] x [0, 8]
+    poly3D(cam, [[0, 0, 0], [NX, 0, 0], [NX, CY, 0], [0, CY, 0]], "#f6deae", null);
+    poly3D(cam, [[NX, 0, 0], [CX, 0, 0], [CX, CY, 0], [NX, CY, 0]], "#f3d7a0", null);
+
+    // Subtle team tint bands at baselines so Left=Blue, Right=Red is instant!
+    poly3D(cam, [[0, 0, 0], [0.55, 0, 0], [0.55, CY, 0], [0, CY, 0]], "rgba(37, 99, 235, 0.25)", null);
+    poly3D(cam, [[CX - 0.55, 0, 0], [CX, 0, 0], [CX, CY, 0], [CX - 0.55, CY, 0]], "rgba(220, 38, 38, 0.25)", null);
+
+    // Crisp Official White Boundary Lines & Subtle Attack/Mid Lines
+    poly3D(cam, [[0, 0, 0], [CX, 0, 0], [CX, CY, 0], [0, CY, 0]], null, "#ffffff", 3.5);
+    line3D(cam, [NX, 0, 0], [NX, CY, 0], "rgba(255,255,255,0.85)", 2.5);
+    line3D(cam, [0, CY * 0.5, 0], [CX, CY * 0.5, 0], "rgba(255,255,255,0.28)", 1.5, [6, 6]);
+    line3D(cam, [NX - 2.6, 0, 0], [NX - 2.6, CY, 0], "rgba(255,255,255,0.28)", 1.5, [6, 6]);
+    line3D(cam, [NX + 2.6, 0, 0], [NX + 2.6, CY, 0], "rgba(255,255,255,0.28)", 1.5, [6, 6]);
+
+    // Interpolate Ball & Athletes
+    const bx = lerp(fA.b[0], fB.b[0]);
+    const by = lerp(fA.b[1], fB.b[1]);
+    const bz = lerp(fA.b[2], fB.b[2]);
+    const touches = fA.b[6];
+    const comboFire = fA.b[7] > 0;
+    const spinTop = fA.b[8] || 0;
+    $("touchBadge").textContent = `触球 ${touches}/3`;
+
+    const athletes = [];
+    for (let i = 0; i < 4; i++) {
+      const pa = fA.p[i], pb = fB.p[i];
+      athletes.push({
+        idx: i, team: i < 2 ? 0 : 1, slot: i % 2,
+        x: lerp(pa[0], pb[0]), y: lerp(pa[1], pb[1]), z: lerp(pa[2], pb[2]),
+        vx: lerp(pa[3], pb[3]), vy: lerp(pa[4], pb[4]), vz: lerp(pa[5], pb[5]),
+        stamina: pa[6], diving: pa[7] > 0, bonked: pa[8] > 0, spiking: pa[9] > 0, blocking: pa[10] > 0,
+      });
+    }
+
+    // 3. Draw ALL Sand Shadows & Stamina Rings + Ball Ground Marker (at z=0!)
+    for (const a of athletes) {
+      const sh = project(cam, a.x, a.y, 0.01);
+      const rad = court.player_r * sh.scale * Math.max(0.45, 1.0 - a.z * 0.14);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+      ctx.beginPath();
+      ctx.ellipse(sh.sx, sh.sy, rad * 1.05, rad * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Minimal Stamina Arc right around shadow
+      const frac = Math.max(0, Math.min(1, a.stamina / 100));
+      ctx.strokeStyle = frac > 0.35 ? "rgba(16, 185, 129, 0.8)" : "rgba(239, 68, 68, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sh.sx, sh.sy, rad * 1.25, rad * 0.56, 0, Math.PI * 0.1, Math.PI * 0.1 + Math.PI * 1.8 * frac);
+      ctx.stroke();
+    }
+
+    // Ball shadow + crisp height guide tether!
+    const bSh = project(cam, bx, by, 0.01);
+    const bRadSh = court.ball_r * bSh.scale * Math.max(0.35, 1.0 - bz * 0.09);
+    const ballIn = bx >= 0 && bx <= CX && by >= 0 && by <= CY;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(bSh.sx, bSh.sy, bRadSh * 1.2, bRadSh * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ballIn ? "rgba(255,255,255,0.75)" : "rgba(239,68,68,0.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(bSh.sx, bSh.sy, bRadSh * 1.55, bRadSh * 0.68, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    if (bz > 0.65) {
+      line3D(cam, [bx, by, 0.02], [bx, by, bz], "rgba(15, 23, 42, 0.18)", 1.5, [4, 5]);
+    }
+
+    // Landing mark (IN ripple or OUT X!)
+    if (landMark) {
+      const lm = project(cam, landMark.x, landMark.y, 0.02);
+      const r = 0.55 * lm.scale;
+      ctx.save();
+      ctx.strokeStyle = landMark.out ? "#dc2626" : "#059669";
+      ctx.lineWidth = 4;
+      if (landMark.out) {
+        ctx.beginPath();
+        ctx.moveTo(lm.sx - r, lm.sy - r * 0.5); ctx.lineTo(lm.sx + r, lm.sy + r * 0.5);
+        ctx.moveTo(lm.sx + r, lm.sy - r * 0.5); ctx.lineTo(lm.sx - r, lm.sy + r * 0.5);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(lm.sx, lm.sy, r * 1.3, r * 0.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Build Depth-Sorted Render Queue: 8 Net Strips + 4 Athletes + Ball + Trail!
+    const drawItems = [];
+
+    // Split the 3D net into 8 strips along Y so athletes behind/in-front sort accurately!
+    const strips = 8;
+    const netBottomZ = 1.15;
+    for (let s = 0; s < strips; s++) {
+      const y0 = (s / strips) * CY;
+      const y1 = ((s + 1) / strips) * CY;
+      const midP = project(cam, NX, (y0 + y1) * 0.5, (netBottomZ + NH) * 0.5);
+      drawItems.push({
+        depth: midP.depth,
+        draw: () => {
+          // Translucent net mesh panel
+          poly3D(cam, [
+            [NX, y0, netBottomZ], [NX, y1, netBottomZ],
+            [NX, y1, NH], [NX, y0, NH],
+          ], "rgba(255, 255, 255, 0.24)", "rgba(255, 255, 255, 0.45)", 1.1);
+          // Internal horizontal mesh wire
+          line3D(cam, [NX, y0, (netBottomZ + NH) * 0.5], [NX, y1, (netBottomZ + NH) * 0.5], "rgba(255,255,255,0.35)", 1);
+          // Crisp bright white top tape
+          line3D(cam, [NX, y0, NH], [NX, y1, NH], "#ffffff", 4.2);
+          // Net poles at edges
+          if (s === 0) line3D(cam, [NX, -0.15, 0], [NX, -0.15, NH + 0.15], "#334155", 5);
+          if (s === strips - 1) line3D(cam, [NX, CY + 0.15, 0], [NX, CY + 0.15, NH + 0.15], "#334155", 5);
+        },
+      });
+    }
+
+    // Athletes
+    const ballP = project(cam, bx, by, bz);
+    for (const a of athletes) {
+      const cz = a.z + 0.72;
+      const pr = project(cam, a.x, a.y, cz);
+      drawItems.push({
+        depth: pr.depth,
+        draw: () => {
+          const rad = court.player_r * pr.scale;
+          ctx.save();
+          ctx.translate(pr.sx, pr.sy);
+          if (a.diving) {
+            ctx.rotate(a.team === 0 ? 0.52 : -0.52);
+            ctx.scale(1.18, 0.82);
+          } else {
+            const stretch = Math.max(-0.1, Math.min(0.14, a.vz * 0.015));
+            ctx.scale(1 - stretch * 0.55, 1 + stretch);
+          }
+
+          // Block golden/cyan aura when blocking at net!
+          if (a.blocking) {
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, -rad * 0.25, rad * 1.28, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          const mainC = a.team === 0 ? (a.slot === 0 ? "#2563eb" : "#0284c7") : (a.slot === 0 ? "#dc2626" : "#ea580c");
+          const lightC = a.team === 0 ? "#93c5fd" : "#fca5a5";
+          const darkC = a.team === 0 ? "#1e3a8a" : "#7f1d1d";
+          const g = ctx.createRadialGradient(-rad * 0.28, -rad * 0.35, rad * 0.1, 0, 0, rad * 1.05);
+          g.addColorStop(0, lightC);
+          g.addColorStop(0.35, mainC);
+          g.addColorStop(1, darkC);
+
+          ctx.fillStyle = g;
+          ctx.strokeStyle = a.spiking ? "#fde047" : "#0f172a";
+          ctx.lineWidth = a.spiking ? 3.5 : 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Jersey #1 / #2
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `900 ${Math.max(10, Math.round(rad * 0.52))}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(a.slot + 1), (a.team === 0 ? -1 : 1) * rad * 0.34, rad * 0.34);
+
+          // Expressive Eye tracking the 3D ball!
+          const face = a.team === 0 ? 1 : -1;
+          const ex = face * rad * 0.32, ey = -rad * 0.16, er = rad * 0.26;
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(ex, ey, er, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const ang = Math.atan2(ballP.sy - pr.sy, ballP.sx - pr.sx);
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(ex + Math.cos(ang) * er * 0.42, ey + Math.sin(ang) * er * 0.42, er * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (a.bonked) {
+            const st = performance.now() * 0.012;
+            ctx.fillStyle = "#facc15";
+            ctx.strokeStyle = "#92400e";
+            ctx.lineWidth = 1.3;
+            for (let k = 0; k < 3; k++) {
+              const aa = st + (k * Math.PI * 2) / 3;
+              ctx.beginPath();
+              ctx.arc(Math.cos(aa) * rad * 0.72, -rad * 1.15 + Math.sin(aa) * 5, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        },
+      });
+    }
+
+    // Volleyball + 3D Trail
+    drawItems.push({
+      depth: ballP.depth,
+      draw: () => {
+        if (trail.length > 1) {
+          for (let i = 1; i < trail.length; i++) {
+            const pt = trail[i];
+            const frac = i / trail.length;
+            const tp = project(cam, pt.x, pt.y, pt.z);
+            const r = court.ball_r * tp.scale * (0.28 + frac * 0.62);
+            ctx.fillStyle = pt.fire
+              ? `rgba(249, 115, 22, ${frac * 0.72})`
+              : (Math.abs(pt.spin) > 0.55 ? `rgba(56, 189, 248, ${frac * 0.55})` : `rgba(255, 255, 255, ${frac * 0.48})`);
+            ctx.beginPath();
+            ctx.arc(tp.sx, tp.sy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        const br = court.ball_r * ballP.scale;
+        ctx.save();
+        ctx.translate(ballP.sx, ballP.sy);
+        if (comboFire) {
+          ctx.shadowColor = "#f97316";
+          ctx.shadowBlur = 22;
+        }
+        ctx.rotate(ballAngle);
+        ctx.fillStyle = comboFire ? "#fef08a" : "#ffffff";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(1, br - 1), 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = comboFire ? "#f97316" : "#facc15";
+        ctx.beginPath();
+        ctx.arc(-br * 0.65, 0, br * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = comboFire ? "#dc2626" : "#2563eb";
+        ctx.beginPath();
+        ctx.arc(br * 0.72, -br * 0.25, br * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      },
+    });
+
+    // Sort farthest -> nearest
+    drawItems.sort((a, b) => b.depth - a.depth);
+    for (const item of drawItems) item.draw();
+
+    // 5. 3D Particles & Popups
+    for (const pt of particles) {
+      const pp = project(cam, pt.x, pt.y, pt.z);
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pp.sx, pp.sy, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const pop of popups) {
+      const pp = project(cam, pop.x, pop.y, pop.z);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (pop.life / pop.maxLife) * 1.4);
+      ctx.font = "900 17px sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.strokeText(pop.text, pp.sx, pp.sy);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pp.sx, pp.sy);
+      ctx.restore();
+    }
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (toastTimer > 0) {
+      toastTimer -= rawDt;
+      if (toastTimer <= 0) $("bannerToast").classList.remove("show");
+    }
+    if (landMark) {
+      landMark.life -= rawDt;
+      if (landMark.life <= 0) landMark = null;
+    }
+
+    if (matchData) {
+      const rallies = matchData.replay?.rallies || [];
+      const curRally = rallies[rallyIdx];
+      const frames = curRally?.frames || [];
+      const court = matchData.replay.court;
+
+      if (frames.length) {
+        if (playing) {
+          if (rallyPauseTimer > 0) {
+            rallyPauseTimer -= rawDt;
+            if (rallyPauseTimer <= 0) {
+              if (rallyIdx < rallies.length - 1) setRally(rallyIdx + 1);
+              else { playing = false; $("playBtn").textContent = "▶ 重播"; }
+            }
+          } else {
+            let eff = speed;
+            if (slowMoTimer > 0) { slowMoTimer -= rawDt; eff *= 0.36; }
+            frameFloat += rawDt * REPLAY_FPS * eff;
+            if (frameFloat >= frames.length - 1) {
+              frameFloat = frames.length - 1;
+              rallyPauseTimer = 1.05;
+            }
+          }
+        }
+
+        const idxA = Math.max(0, Math.min(frames.length - 1, Math.floor(frameFloat)));
+        const idxB = Math.min(frames.length - 1, idxA + 1);
+        const alpha = frameFloat - idxA;
+
+        if (idxA > lastEventFrame) {
+          for (let f = Math.max(0, lastEventFrame + 1); f <= idxA; f++) {
+            processEvents(frames[f].ev);
+          }
+          lastEventFrame = idxA;
+        }
+
+        const fA = frames[idxA], fB = frames[idxB];
+        if (playing && rallyPauseTimer <= 0) {
+          ballAngle += fA.b[3] * rawDt * 0.75;
+          trail.push({ x: fA.b[0], y: fA.b[1], z: fA.b[2], fire: fA.b[7] > 0, spin: fA.b[8] || 0 });
+          if (trail.length > 15) trail.shift();
+        }
+
+        particles = particles.filter((p) => {
+          p.x += p.vx * rawDt; p.y += p.vy * rawDt; p.z = Math.max(0, p.z + p.vz * rawDt);
+          p.vz -= 12 * rawDt; p.life -= rawDt;
+          return p.life > 0;
+        });
+        popups = popups.filter((p) => { p.z += 1.05 * rawDt; p.life -= rawDt; return p.life > 0; });
+
+        $("scrubber").max = String(Math.max(1, frames.length - 1));
+        $("scrubber").value = String(idxA);
+        $("timeLbl").textContent = `${fA.t.toFixed(1)}s`;
+        drawScene(fA, fB, alpha, court);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Controls
+  $("playBtn").addEventListener("click", () => {
+    if (!matchData) return;
+    const rallies = matchData.replay.rallies;
+    if (!playing && rallyIdx === rallies.length - 1 && frameFloat >= rallies[rallyIdx].frames.length - 1) setRally(0);
+    playing = !playing;
+    $("playBtn").textContent = playing ? "⏸ 暂停" : "▶ 播放";
+  });
+  $("prevRallyBtn").addEventListener("click", () => setRally(rallyIdx - 1));
+  $("nextRallyBtn").addEventListener("click", () => setRally(rallyIdx + 1));
+  $("scrubber").addEventListener("input", (e) => {
+    frameFloat = Number(e.target.value);
+    lastEventFrame = Math.floor(frameFloat);
+    rallyPauseTimer = 0;
+  });
+  document.querySelectorAll(".speed-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      speed = Number(btn.dataset.spd);
+      document.querySelectorAll(".speed-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+  document.querySelectorAll(".cam-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      camMode = btn.dataset.cam;
+      document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
+  $("slowMoBtn").addEventListener("click", () => {
+    slowMoEnabled = !slowMoEnabled;
+    $("slowMoBtn").classList.toggle("active", slowMoEnabled);
+  });
+  async function readReplayFile(file) {
+    if (!file) return;
+    try {
+      let txt;
+      if (file.name.endsWith(".gz")) {
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error("当前浏览器不支持 gzip 在线解压，请先解压 .json.gz 后打开");
+        }
+        const ds = new DecompressionStream("gzip");
+        txt = await new Response(file.stream().pipeThrough(ds)).text();
+      } else {
+        txt = await file.text();
+      }
+      loadMatch(JSON.parse(txt));
+    } catch (err) {
+      alert("回放文件解析失败: " + err);
+    }
+  }
+  $("openBtn").addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", (e) => readReplayFile(e.target.files?.[0]));
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer?.files?.[0];
+    if (f) readReplayFile(f);
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") { e.preventDefault(); $("playBtn").click(); }
+    else if (e.code === "ArrowRight") setRally(rallyIdx + 1);
+    else if (e.code === "ArrowLeft") setRally(rallyIdx - 1);
+  });
+
+  if (Array.isArray(window.__VOLLEY_SHOWCASE_BUNDLE__) && window.__VOLLEY_SHOWCASE_BUNDLE__.length) {
+    const bundle = window.__VOLLEY_SHOWCASE_BUNDLE__;
+    $("presetGroup").innerHTML = bundle.map((item, idx) =>
+      `<button class="pill ${idx === 0 ? "active" : ""}" data-idx="${idx}">${item.title}</button>`
+    ).join("");
+    $("presetGroup").querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("presetGroup").querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+        loadMatch(bundle[Number(btn.dataset.idx)].data);
+      });
+    });
+    loadMatch(bundle[0].data);
+  } else if (location.protocol.startsWith("http")) {
+    fetch("/replays/selection.json").then((r) => r.ok ? r.json() : null).then((items) => {
+      if (!Array.isArray(items) || !items.length) return;
+      const sel = document.createElement("select");
+      sel.className = "pill";
+      sel.style.maxWidth = "260px";
+      items.forEach((m, idx) => {
+        const opt = document.createElement("option");
+        opt.value = "/" + m.file;
+        opt.textContent = `[${m.phase === "final" ? "团队" : "个人"}] ${m.id} (${m.score[0]}:${m.score[1]})`;
+        if (idx === 0) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => fetch(sel.value).then((r) => r.json()).then(loadMatch));
+      $("presetGroup").innerHTML = "";
+      $("presetGroup").appendChild(sel);
+      fetch("/" + items[0].file).then((r) => r.json()).then(loadMatch);
+    }).catch(() => {});
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
